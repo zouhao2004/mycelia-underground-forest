@@ -188,7 +188,7 @@
 ### 方法二：本地静态服务器（推荐）
 
 ```bash
-cd mycelia
+cd mycelia-underground-forest
 python -m http.server 8765
 ```
 
