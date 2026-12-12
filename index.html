@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>菌络：地下森林</title>
+<meta name="description" content="《菌络：地下森林》是一款幽暗地下森林主题的 16-bit 像素风增量游戏。培养菌络、转化四种资源、经历孢子季转生，完成大回流唤醒世界树。纯 HTML/CSS/JS，桌面浏览器直接游玩。">
+<meta name="author" content="zouhao2004">
+<meta name="theme-color" content="#0b0d0a">
+<meta name="keywords" content="菌络,地下森林,增量游戏,放置游戏,像素游戏,16-bit,HTML5,JavaScript,Canvas,GitHub Pages,mycelium,incremental game">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://zouhao2004.github.io/mycelia-underground-forest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="菌络：地下森林">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="菌络：地下森林 · 16-bit 像素风增量游戏">
+<meta property="og:description" content="你不是英雄，你是森林地下那张正在苏醒的网。建造菌络、转化资源、孢子季转生，完成大回流唤醒世界树。">
+<meta property="og:url" content="https://zouhao2004.github.io/mycelia-underground-forest/">
+<meta property="og:image" content="https://zouhao2004.github.io/mycelia-underground-forest/cover.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="《菌络：地下森林》宣传封面：幽暗地下森林、发光菌络与像素设施">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="菌络：地下森林 · 16-bit 像素风增量游戏">
+<meta name="twitter:description" content="培养地下菌络，经营糖、菌丝、磷、孢子，经历孢子季，完成大回流。纯 HTML/CSS/JS，在线即玩。">
+<meta name="twitter:image" content="https://zouhao2004.github.io/mycelia-underground-forest/cover.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "菌络：地下森林",
+  "alternateName": "Mycelia: Underground Forest",
+  "description": "一款幽暗地下森林主题的 16-bit 像素风增量游戏：培养菌络、转化四种资源、解锁五层地层、经历孢子季转生，最终完成大回流唤醒世界树。",
+  "url": "https://zouhao2004.github.io/mycelia-underground-forest/",
+  "image": "https://zouhao2004.github.io/mycelia-underground-forest/cover.png",
+  "genre": ["Incremental", "Idle", "Pixel Art", "Strategy"],
+  "gamePlatform": "Web Browser",
+  "applicationCategory": "Game",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "author": {"@type": "Person", "name": "zouhao2004"},
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}
+}
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="brand-text">
+        <b>菌络</b><small>地下森林</small>
+      </div>
+    </div>
+    <div id="resource-bar" class="resource-bar" aria-label="资源"></div>
+    <div class="top-actions">
+      <div id="season-chip" class="season-chip">第 1 季 · 第 1 天</div>
+      <button class="icon-btn" id="btn-achievements" title="成就">成</button>
+      <button class="icon-btn" id="btn-codex" title="图鉴">鉴</button>
+      <button class="icon-btn" id="btn-help" title="帮助">?</button>
+      <button class="icon-btn" id="btn-settings" title="设置">⚙</button>
+    </div>
+  </header>
+
+  <main class="game-layout">
+    <section class="scene-panel">
+      <div class="scene-head">
+        <div id="layer-tabs" class="layer-tabs" role="tablist" aria-label="地层"></div>
+        <div id="scene-meta" class="scene-meta"></div>
+      </div>
+      <div class="scene-wrap" id="scene-wrap">
+        <canvas id="scene" width="960" height="540" aria-label="菌络地下场景"></canvas>
+        <div class="scene-corner tl"></div>
+        <div class="scene-corner tr"></div>
+        <div class="scene-corner bl"></div>
+        <div class="scene-corner br"></div>
+        <div id="scene-hint" class="scene-hint"></div>
+      </div>
+      <div class="scene-bottom">
+        <div class="pulse-card">
+          <div class="pulse-title"><span>营养脉冲</span><b id="pulse-count">1 / 1</b></div>
+          <div class="pulse-meter"><div id="pulse-fill"></div></div>
+          <div class="pulse-row">
+            <button id="btn-pulse" class="pulse-btn">施放脉冲 <kbd>Space</kbd></button>
+            <span id="pulse-status" class="muted">对当前层生效 10 秒</span>
+          </div>
+        </div>
+        <div class="goal-card" id="goal-card">
+          <div class="goal-kicker">下一目标</div>
+          <div class="goal-title" id="goal-title">唤醒菌丝</div>
+          <div class="goal-detail" id="goal-detail">点击节点，建造第一座设施。</div>
+          <button id="goal-action" class="small-btn hidden">前往</button>
+        </div>
+        <div class="scene-actions">
+          <button id="btn-mother" class="small-btn hidden">孢子季</button>
+          <button id="btn-ritual" class="small-btn ritual hidden">大回流</button>
+          <button id="btn-save" class="small-btn ghost" title="保存">保存</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="side-tabs" id="side-tabs" role="tablist">
+        <button data-tab="build" class="active">节点</button>
+        <button data-tab="upgrades">升级</button>
+        <button data-tab="contracts">契约</button>
+        <button data-tab="genes">基因</button>
+        <button data-tab="codex">图鉴</button>
+      </div>
+      <div class="side-content" id="side-content"></div>
+      <div class="side-foot">
+        <span id="save-status">自动保存已开启</span>
+        <span id="version">v1.0</span>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modal-root"></div>
+
+<div id="title-screen" class="title-screen">
+  <div class="title-bg"></div>
+  <div class="title-inner">
+    <div class="title-kicker">A 16-BIT MYCELIUM INCREMENTAL</div>
+    <h1 class="game-title"><span>菌</span><span>络</span></h1>
+    <div class="title-sub">地 下 森 林</div>
+    <p class="title-copy">你不是英雄。<br>你是森林地下那张正在苏醒的网。</p>
+    <div class="title-buttons">
+      <button id="btn-start" class="big-btn">开始生长</button>
+      <button id="btn-title-help" class="small-btn ghost">玩法说明</button>
+    </div>
+    <div class="title-foot">
+      <span>自动保存 · 离线 8 小时上限 · 无失败</span>
+      <button id="btn-title-clear" class="link-btn hidden">删除旧存档，重新开始</button>
+    </div>
+  </div>
+  <div class="title-spores" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<noscript><div class="noscript">需要启用 JavaScript 才能运行《菌络》。</div></noscript>
+
+<script src="js/data.js"></script>
+<script src="js/economy.js"></script>
+<script src="js/save.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/debug.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
